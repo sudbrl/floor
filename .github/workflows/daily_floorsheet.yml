@@ -1,0 +1,48 @@
+name: Daily NEPSE Floor Sheet (15:30 NPT, Mon-Fri)
+
+# Fetches today's floor sheet directly from NEPSE (nepalstock.com) via
+# fetch_today_floorsheet.py and commits it day-wise as floorsheet/YYYY-MM-DD.csv
+# GitHub cron is UTC-only: 15:30 Nepal Time (UTC+5:45, no DST) = 09:45 UTC.
+
+on:
+  schedule:
+    - cron: "45 9 * * 1-5"   # Mon-Fri 09:45 UTC = 15:30 NPT
+  workflow_dispatch: {}       # manual test run from Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-floorsheet
+  cancel-in-progress: false
+
+jobs:
+  fetch-floorsheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests wasmtime
+
+      - name: Fetch today's floor sheet (direct from NEPSE)
+        run: python fetch_today_floorsheet.py --output-dir floorsheet
+
+      - name: Commit day-wise floor sheet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add floorsheet/
+          if git diff --cached --quiet; then
+            echo "No changes (already saved, or market holiday)."
+          else
+            git commit -m "Daily NEPSE floor sheet $(date -u +%Y-%m-%d)"
+            git push
+          fi
