@@ -6,7 +6,7 @@ name: Daily NEPSE Floor Sheet (15:30 NPT, Mon-Fri)
 
 on:
   schedule:
-    - cron: "45 9 * * 1-5"   # Mon-Fri 09:45 UTC = 15:30 NPT
+    - cron: "47 9 * * 1-5"   # Mon-Fri 09:45 UTC = 15:32 NPT
   workflow_dispatch: {}       # manual test run from Actions tab
 
 permissions:
