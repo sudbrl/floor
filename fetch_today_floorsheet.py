@@ -41,8 +41,8 @@ AUTH_API = "/api/authenticate/prove"
 MARKET_OPEN_API = "/api/nots/nepse-data/market-open"
 FLOOR_SHEET_API = "/api/nots/nepse-data/floorsheet"
 
-FIELDS = ["contract_id", "date", "stock_id", "symbol", "security_name",
-          "buyer", "buyer_name", "seller", "seller_name",
+FIELDS = ["contract_id", "date", "symbol",
+          "buyer", "seller",
           "qty", "rate", "amount", "time"]
 
 # PayloadParser.dummyData (must match NEPSE's website logic; 100 entries)
@@ -195,13 +195,9 @@ class NepseLiveClient:
                 records.append({
                     "contract_id": c.get("contractId"),
                     "date": c.get("businessDate", ""),
-                    "stock_id": c.get("stockId"),
                     "symbol": c.get("stockSymbol", ""),
-                    "security_name": c.get("securityName", ""),
                     "buyer": as_int(c.get("buyerMemberId")),
-                    "buyer_name": c.get("buyerBrokerName", ""),
                     "seller": as_int(c.get("sellerMemberId")),
-                    "seller_name": c.get("sellerBrokerName", ""),
                     "qty": c.get("contractQuantity"),
                     "rate": c.get("contractRate"),
                     "amount": c.get("contractAmount"),
